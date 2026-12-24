@@ -24,3 +24,7 @@ On Windows, use PowerShell or Command Prompt and adjust shell quoting as needed.
 ## Status
 
 Version 0.2.0 is a local launch build, not a security certification. See the tests for supported behavior. Licensed under MIT.
+
+## Resource limits
+
+The CLI accepts at most 1,048,576 text characters per invocation. Directory inventory accepts at most 10,000 regular files. Exceeding either limit returns an error rather than a partial result.
