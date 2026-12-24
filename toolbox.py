@@ -11,6 +11,9 @@ import stat
 import sys
 from pathlib import Path
 
+MAX_TEXT_CHARS = 1024 * 1024
+MAX_INVENTORY_FILES = 10000
+
 
 def is_link(info):
     return stat.S_ISLNK(info.st_mode) or bool(
@@ -67,6 +70,8 @@ def inventory(path):
             info = file.lstat()
             if is_link(info) or not stat.S_ISREG(info.st_mode):
                 continue
+            if len(items) >= MAX_INVENTORY_FILES:
+                raise ValueError('Inventory file limit exceeded (10000)')
             items.append({'path': file.relative_to(root).as_posix(), **fingerprint(file)})
     return sorted(items, key=lambda item: item['path'])
 
@@ -114,7 +119,9 @@ def main(argv=None):
             if args.command == 'verify' and not value['matches']:
                 return 1
         else:
-            text = args.text if args.text is not None else sys.stdin.read()
+            text = args.text if args.text is not None else sys.stdin.read(MAX_TEXT_CHARS + 1)
+            if len(text) > MAX_TEXT_CHARS:
+                raise ValueError('Text input limit exceeded (1048576 characters)')
             print({'json': pretty_json, 'encode': encode, 'decode': decode}[args.command](text))
         return 0
     except (OSError, ValueError, binascii.Error, RecursionError) as e:
